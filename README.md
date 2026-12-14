@@ -195,6 +195,9 @@ A rule-based phishing detector that scores each email from 0 to 100 and explains
 * **Desktop App:** One-click `install.bat` setup, a GUI for configuration and logs, background scans every 5 minutes via a scheduled task, and a clean `uninstall.bat` that removes the saved password and settings.
 * **Web Checker:** Streamlit page where anyone can paste an email's source or upload a `.eml` file and get a score with reasons.
 * **Testing:** 21 unit tests, including regression cases built from real scams that originally scored too low in a Spam-folder scan.
+* 
+  <img width="517" height="428" alt="Screenshot 2026-12-14 033336" src="https://github.com/user-attachments/assets/400e0c3b-2f9a-43de-b4e3-34a70808dda9" />
+
 
 ## Python Scripting & Developer Workstation Setup (SNHU IT 140)
 **Course:** IT 140 – Introduction to Scripting, Southern New Hampshire University  
