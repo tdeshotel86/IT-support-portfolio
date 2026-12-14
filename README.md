@@ -152,15 +152,17 @@ Start-Process -FilePath "$env:SystemRoot\System32\ServerManager.exe" -WindowStyl
 * **Service Lifecycle:** Managed end-to-end site staging, deployment, uptime monitoring, and client-facing service catalog documentation.
 
 
-### 🤖 Autonomous AI IT Receptionist & Intake Portal ("Nico")
-* **Live Interactive Deployment:** [Total Care Squad Receptionist](https://totalcaresquad-receptionist.streamlit.app)
+### 🤖 AI Receptionist, Intake & Scheduling ("Nico")
+* **Live Deployment:** [Total Care Squad Receptionist](https://totalcaresquad-receptionist.streamlit.app)
 * **Source Code:** [github.com/tdeshotel86/tcs-ai-receptionist](https://github.com/tdeshotel86/tcs-ai-receptionist)
-* **Architecture:** Streamlit Cloud | Python | Google GenAI SDK (`gemini-2.0-flash`) | SMTP Automation
+* **Architecture:** Python | Streamlit Community Cloud | Google Gemini (`google-genai` SDK, function calling) | Google Calendar API (service account) | Gmail SMTP
 * **Key Features:**
-  * **Automated Tier-1 Intake:** Triages requests across 5 technical service tracks (Cybersecurity, Surveillance Installation, Custom Web, IT Troubleshooting, and AI Receptionist Setup).
-  * **Structured Function Calling:** Translates unstructured client chat into typed schemas (`FunctionDeclaration`) for automated dispatch.
-  * **Automated Dispatch:** Dispatches formatted incident tickets directly to technical dispatch via secure SMTP without third-party middleware.
-  * **High-Availability Fault Tolerance:** Implements model cascade fallbacks to handle API rate limits (429) and upstream server capacity spikes (503).
+  * **Per-Service Intake:** Asks a tailored set of intake questions for each of 5 service tracks (Surveillance Installation, IT Troubleshooting, Cybersecurity, Custom Web, and AI Receptionist Setup).
+  * **Live Calendar Booking:** Reads free/busy data from Google Calendar and offers only valid slots: business hours (Mon to Fri 9 to 5, Sat 9 to 2 Central), 24-hour minimum notice, 30-minute buffer between visits, and up to one month ahead, with appointment length set by service.
+  * **Structured Function Calling:** Gemini calls typed tools (`check_availability`, `dispatch_service_ticket`) to turn free-form chat into availability lookups and structured service tickets.
+  * **Automated Confirmations:** Emails the business a formatted intake ticket and sends the customer a confirmation with an `.ics` calendar invite attached.
+  * **Fault Tolerance:** Falls through an ordered list of Gemini models on any upstream error (preferring the last model that worked), and enforces timeouts (30s AI, 20s calendar and email) so the chat never hangs. Failures are reported to the customer honestly rather than as false confirmations.
+  * **Least-Privilege Integration:** The calendar is shared only with a dedicated service account, and all credentials live in Streamlit secrets, never in the repository.
 
 <details>
 <summary>📸 Screenshots (2)</summary>
