@@ -9,6 +9,7 @@ Hands-on Tier I/II IT support work: service desk SOPs, an enterprise Active Dire
   * [Server Manager Cache Corruption & GUI Fault](#incident-server-manager-cache-corruption--gui-fault)
   * [TCP/IP & DHCP Network Stack Recovery](#incident-tcpip--dhcp-network-stack-recovery)
 * [Production Infrastructure: Total Care Squad](#production-infrastructure--web-operations-total-care-squad)
+* [PhishGuard: Phishing Email Detector](#phishguard-phishing-email-detector)
 * [Python Scripting (SNHU IT 140)](#python-scripting--developer-workstation-setup-snhu-it-140)
 
 ## Standard Operating Procedures (SOPs)
@@ -152,15 +153,17 @@ Start-Process -FilePath "$env:SystemRoot\System32\ServerManager.exe" -WindowStyl
 * **Service Lifecycle:** Managed end-to-end site staging, deployment, uptime monitoring, and client-facing service catalog documentation.
 
 
-### 🤖 Autonomous AI IT Receptionist & Intake Portal ("Nico")
-* **Live Interactive Deployment:** [Total Care Squad Receptionist](https://totalcaresquad-receptionist.streamlit.app)
+### 🤖 AI Receptionist, Intake & Scheduling ("Nico")
+* **Live Deployment:** [Total Care Squad Receptionist](https://totalcaresquad-receptionist.streamlit.app)
 * **Source Code:** [github.com/tdeshotel86/tcs-ai-receptionist](https://github.com/tdeshotel86/tcs-ai-receptionist)
-* **Architecture:** Streamlit Cloud | Python | Google GenAI SDK (`gemini-2.0-flash`) | SMTP Automation
+* **Architecture:** Python | Streamlit Community Cloud | Google Gemini (`google-genai` SDK, function calling) | Google Calendar API (service account) | Gmail SMTP
 * **Key Features:**
-  * **Automated Tier-1 Intake:** Triages requests across 5 technical service tracks (Cybersecurity, Surveillance Installation, Custom Web, IT Troubleshooting, and AI Receptionist Setup).
-  * **Structured Function Calling:** Translates unstructured client chat into typed schemas (`FunctionDeclaration`) for automated dispatch.
-  * **Automated Dispatch:** Dispatches formatted incident tickets directly to technical dispatch via secure SMTP without third-party middleware.
-  * **High-Availability Fault Tolerance:** Implements model cascade fallbacks to handle API rate limits (429) and upstream server capacity spikes (503).
+  * **Per-Service Intake:** Asks a tailored set of intake questions for each of 5 service tracks (Surveillance Installation, IT Troubleshooting, Cybersecurity, Custom Web, and AI Receptionist Setup).
+  * **Live Calendar Booking:** Reads free/busy data from Google Calendar and offers only valid slots: business hours (Mon to Fri 9 to 5, Sat 9 to 2 Central), 24-hour minimum notice, 30-minute buffer between visits, and up to one month ahead, with appointment length set by service.
+  * **Structured Function Calling:** Gemini calls typed tools (`check_availability`, `dispatch_service_ticket`) to turn free-form chat into availability lookups and structured service tickets.
+  * **Automated Confirmations:** Emails the business a formatted intake ticket and sends the customer a confirmation with an `.ics` calendar invite attached.
+  * **Fault Tolerance:** Falls through an ordered list of Gemini models on any upstream error (preferring the last model that worked), and enforces timeouts (30s AI, 20s calendar and email) so the chat never hangs. Failures are reported to the customer honestly rather than as false confirmations.
+  * **Least-Privilege Integration:** The calendar is shared only with a dedicated service account, and all credentials live in Streamlit secrets, never in the repository.
 
 <details>
 <summary>📸 Screenshots (2)</summary>
@@ -169,6 +172,29 @@ Start-Process -FilePath "$env:SystemRoot\System32\ServerManager.exe" -WindowStyl
 <img width="1882" height="998" alt="Screenshot 2026-09-08 164305" src="https://github.com/user-attachments/assets/b78e7580-5eef-4f96-b833-4d4c1909d5f2" />
 
 </details>
+
+## PhishGuard: Phishing Email Detector
+**Source Code:** [github.com/tdeshotel86/phishguard](https://github.com/tdeshotel86/phishguard)  
+**Stack:** Python | IMAP over TLS (`imaplib`) | Tkinter desktop app | `keyring` (Windows Credential Manager) | Windows Task Scheduler | PyInstaller | Streamlit | `unittest`  
+**Distribution:** Offered to Total Care Squad clients as a Windows download
+
+A rule-based phishing detector that scores each email from 0 to 100 and explains its verdict in plain English, so non-technical users learn *why* a message is dangerous instead of just seeing it disappear.
+
+### Detection Engine
+* **Sender Authentication:** Parses `Authentication-Results` headers for failed SPF, DKIM, and DMARC; flags brand names sent from unofficial domains, lookalike domains (`paypa1`, `arnazon`), Reply-To redirection, and random throwaway domains.
+* **Link Analysis:** Catches link text that shows one site but points to another, raw IP addresses, URL shorteners, free hosting abused for phishing pages (`storage.googleapis.com`, `netlify.app`), and high-abuse TLDs.
+* **Content & Attachments:** Detects urgency and threat language, requests for passwords, SSNs, or payment, and risky attachments including double extensions (`invoice.pdf.exe`).
+* **False-Positive Control:** Lowers the score for mail that passes DMARC from a brand's real domain, and remembers emails the user moves back so they aren't flagged again.
+
+### Security-Minded Design
+* **Least Privilege:** Report mode opens the mailbox read-only (`SELECT ... readonly`); automatic mode only moves likely phishing to a `PhishGuard` folder and never deletes mail.
+* **Credential Handling:** Uses a revocable Gmail App Password stored in Windows Credential Manager via `keyring`, never in a plain-text file.
+* **Privacy:** The web checker analyzes pasted email source in memory and stores nothing.
+
+### Delivery
+* **Desktop App:** One-click `install.bat` setup, a GUI for configuration and logs, background scans every 5 minutes via a scheduled task, and a clean `uninstall.bat` that removes the saved password and settings.
+* **Web Checker:** Streamlit page where anyone can paste an email's source or upload a `.eml` file and get a score with reasons.
+* **Testing:** 21 unit tests, including regression cases built from real scams that originally scored too low in a Spam-folder scan.
 
 ## Python Scripting & Developer Workstation Setup (SNHU IT 140)
 **Course:** IT 140 – Introduction to Scripting, Southern New Hampshire University  
